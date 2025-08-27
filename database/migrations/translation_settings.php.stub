@@ -1,0 +1,53 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create(config('filament-translations-pro.tables.translation_settings', 'translation_settings'), function (Blueprint $table) {
+            $table->id();
+            
+            // Setting identification
+            $table->string('key')->unique()->comment('Setting key');
+            $table->string('group')->default('general')->index()->comment('Setting group');
+            
+            // Setting value
+            $table->json('value')->nullable()->comment('Setting value (JSON for flexibility)');
+            $table->string('type')->default('string')->comment('Value type (string, boolean, array, etc.)');
+            
+            // Setting metadata
+            $table->string('display_name')->nullable()->comment('Human-readable name');
+            $table->text('description')->nullable()->comment('Setting description');
+            $table->json('options')->nullable()->comment('Available options for this setting');
+            $table->json('validation_rules')->nullable()->comment('Validation rules');
+            
+            // Visibility and access
+            $table->boolean('is_public')->default(false)->comment('Is visible to all users?');
+            $table->boolean('is_editable')->default(true)->comment('Can be edited via UI?');
+            $table->json('required_permission')->nullable()->comment('Permission required to change');
+            
+            // Audit
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            
+            $table->timestamps();
+            
+            // Indexes
+            $table->index(['group', 'key']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists(config('filament-translations-pro.tables.translation_settings', 'translation_settings'));
+    }
+};

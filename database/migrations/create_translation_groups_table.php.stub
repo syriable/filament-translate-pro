@@ -1,0 +1,65 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create(config('filament-translations-pro.tables.translation_groups', 'translation_groups'), function (Blueprint $table) {
+            $table->id();
+            
+            // Group identification
+            $table->string('name')->unique()->comment('Group name (usually file name without extension)');
+            $table->string('display_name')->nullable()->comment('Human-readable group name');
+            $table->text('description')->nullable()->comment('Group description');
+            
+            // Group categorization
+            $table->string('category')->nullable()->index()->comment('Category for organizing groups');
+            $table->integer('order')->default(0)->comment('Display order');
+            
+            // Group metadata
+            $table->json('metadata')->nullable()->comment('Additional metadata');
+            $table->boolean('is_vendor')->default(false)->index()->comment('Is this a vendor package group?');
+            $table->string('vendor_namespace')->nullable()->index()->comment('Vendor package namespace');
+            $table->boolean('is_json')->default(false)->comment('Is this a JSON translation file?');
+            $table->string('file_path')->nullable()->comment('Original file path');
+            
+            // Statistics (denormalized for performance)
+            $table->integer('total_keys')->default(0)->comment('Total number of translation keys');
+            $table->json('translation_progress')->nullable()->comment('Progress per locale {en: 100, es: 80, ...}');
+            $table->timestamp('last_import_at')->nullable()->comment('Last time this group was imported');
+            $table->timestamp('last_export_at')->nullable()->comment('Last time this group was exported');
+            
+            // Settings
+            $table->boolean('is_locked')->default(false)->comment('Lock group from being edited');
+            $table->boolean('auto_translate_enabled')->default(true)->comment('Enable auto-translation for this group');
+            $table->json('excluded_locales')->nullable()->comment('Locales excluded from this group');
+            
+            // Audit fields
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            
+            $table->timestamps();
+            $table->softDeletes();
+            
+            // Indexes for performance
+            $table->index(['is_vendor', 'vendor_namespace']);
+            $table->index(['category', 'order']);
+            $table->index('deleted_at');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists(config('filament-translations-pro.tables.translation_groups', 'translation_groups'));
+    }
+};

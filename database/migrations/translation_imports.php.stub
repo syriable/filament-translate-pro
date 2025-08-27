@@ -1,0 +1,84 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create(config('filament-translations-pro.tables.translation_imports', 'translation_imports'), function (Blueprint $table) {
+            $table->id();
+            
+            // Import/Export identification
+            $table->enum('type', ['import', 'export'])->index()->comment('Operation type');
+            $table->string('batch_id')->unique()->comment('Unique batch identifier');
+            
+            // Operation details
+            $table->enum('status', ['pending', 'processing', 'completed', 'failed', 'cancelled'])
+                ->default('pending')
+                ->index()
+                ->comment('Operation status');
+            
+            $table->enum('source', ['file', 'database', 'api', 'manual'])
+                ->comment('Source of the operation');
+            
+            // File information (if applicable)
+            $table->string('file_name')->nullable()->comment('Original file name');
+            $table->string('file_path')->nullable()->comment('File storage path');
+            $table->integer('file_size')->nullable()->comment('File size in bytes');
+            $table->string('file_format')->nullable()->comment('File format (php, json, csv, etc.)');
+            
+            // Statistics
+            $table->integer('total_items')->default(0)->comment('Total items to process');
+            $table->integer('processed_items')->default(0)->comment('Items processed so far');
+            $table->integer('successful_items')->default(0)->comment('Successfully processed items');
+            $table->integer('failed_items')->default(0)->comment('Failed items');
+            $table->integer('skipped_items')->default(0)->comment('Skipped items');
+            
+            // Details
+            $table->json('groups_affected')->nullable()->comment('Translation groups affected');
+            $table->json('locales_affected')->nullable()->comment('Locales affected');
+            $table->json('options')->nullable()->comment('Import/Export options used');
+            $table->json('errors')->nullable()->comment('Error messages if any');
+            $table->json('warnings')->nullable()->comment('Warning messages if any');
+            $table->json('summary')->nullable()->comment('Operation summary');
+            
+            // Progress tracking
+            $table->integer('progress_percentage')->default(0)->comment('Progress percentage');
+            $table->text('current_step')->nullable()->comment('Current processing step');
+            
+            // Performance metrics
+            $table->timestamp('started_at')->nullable()->index()->comment('When operation started');
+            $table->timestamp('completed_at')->nullable()->comment('When operation completed');
+            $table->integer('duration_seconds')->nullable()->comment('Total duration in seconds');
+            $table->float('items_per_second')->nullable()->comment('Processing speed');
+            $table->integer('memory_peak')->nullable()->comment('Peak memory usage in bytes');
+            
+            // User and audit
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('user_name')->nullable()->comment('User name at time of operation');
+            $table->string('ip_address')->nullable()->comment('IP address');
+            
+            $table->timestamps();
+            
+            // Indexes
+            $table->index(['type', 'status']);
+            $table->index(['user_id', 'type']);
+            $table->index('created_at');
+            $table->index(['status', 'created_at']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists(config('filament-translations-pro.tables.translation_imports', 'translation_imports'));
+    }
+};

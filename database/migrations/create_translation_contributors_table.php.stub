@@ -1,0 +1,92 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create(config('filament-translations-pro.tables.contributors', 'translation_contributors'), function (Blueprint $table) {
+            $table->id();
+            
+            // User relationship
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            
+            // Role and permissions
+            $table->enum('role', ['owner', 'admin', 'editor', 'reviewer', 'viewer'])
+                ->default('viewer')
+                ->index()
+                ->comment('Contributor role');
+            
+            // Granular permissions
+            $table->json('permissions')->nullable()->comment('Specific permissions override');
+            $table->json('allowed_locales')->nullable()->comment('Locales this contributor can manage');
+            $table->json('allowed_groups')->nullable()->comment('Groups this contributor can manage');
+            
+            // Contributor information
+            $table->string('display_name')->nullable()->comment('Display name for the contributor');
+            $table->text('bio')->nullable()->comment('Contributor bio/description');
+            $table->string('avatar_url')->nullable()->comment('Custom avatar URL');
+            $table->string('language_expertise')->nullable()->comment('Languages the contributor is expert in');
+            
+            // Statistics (denormalized for performance)
+            $table->integer('total_translations')->default(0)->comment('Total translations contributed');
+            $table->integer('approved_translations')->default(0)->comment('Number of approved translations');
+            $table->integer('rejected_translations')->default(0)->comment('Number of rejected translations');
+            $table->integer('pending_translations')->default(0)->comment('Number of pending translations');
+            $table->float('approval_rate')->default(0)->comment('Percentage of approved translations');
+            $table->json('contribution_stats')->nullable()->comment('Detailed contribution statistics per locale');
+            
+            // Activity tracking
+            $table->timestamp('last_activity_at')->nullable()->index()->comment('Last activity timestamp');
+            $table->timestamp('last_login_at')->nullable()->comment('Last login to translation panel');
+            $table->integer('login_count')->default(0)->comment('Number of logins');
+            $table->string('last_ip_address')->nullable()->comment('Last known IP address');
+            
+            // Settings and preferences
+            $table->json('preferences')->nullable()->comment('User preferences (UI settings, filters, etc.)');
+            $table->string('preferred_locale')->nullable()->comment('Preferred working locale');
+            $table->boolean('email_notifications')->default(true)->comment('Receive email notifications');
+            $table->json('notification_settings')->nullable()->comment('Detailed notification preferences');
+            
+            // Status
+            $table->boolean('is_active')->default(true)->index()->comment('Is contributor active?');
+            $table->timestamp('suspended_at')->nullable()->comment('When was contributor suspended?');
+            $table->text('suspension_reason')->nullable()->comment('Reason for suspension');
+            $table->timestamp('invited_at')->nullable()->comment('When was the invitation sent?');
+            $table->timestamp('accepted_at')->nullable()->comment('When was the invitation accepted?');
+            $table->string('invitation_token')->nullable()->unique()->comment('Invitation token');
+            
+            // API access
+            $table->boolean('api_access')->default(false)->comment('Can access via API?');
+            $table->string('api_token')->nullable()->unique()->comment('API access token');
+            $table->timestamp('api_token_expires_at')->nullable()->comment('API token expiration');
+            
+            // Audit fields
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            
+            $table->timestamps();
+            $table->softDeletes();
+            
+            // Indexes
+            $table->unique('user_id');
+            $table->index(['role', 'is_active']);
+            $table->index('last_activity_at');
+            $table->index('deleted_at');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists(config('filament-translations-pro.tables.contributors', 'translation_contributors'));
+    }
+};

@@ -1,0 +1,91 @@
+{
+    "name": "syriable/filament-translations-pro",
+    "description": "A professional translation management package for FilamentPHP 4 with advanced features like Google Translate integration, contributor system, and comprehensive UI",
+    "keywords": [
+        "laravel",
+        "filament",
+        "filamentphp",
+        "translations",
+        "localization",
+        "i18n",
+        "multi-language",
+        "google-translate",
+        "translation-management"
+    ],
+    "homepage": "https://github.com/syriable/filament-translations-pro",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Syriable",
+            "email": "contact@syriable.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0",
+        "illuminate/contracts": "^10.0|^11.0|^12.0",
+        "illuminate/database": "^10.0|^11.0|^12.0",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "spatie/laravel-package-tools": "^1.16",
+        "doctrine/dbal": "^3.8"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.17",
+        "nunomaduro/collision": "^8.0",
+        "orchestra/testbench": "^9.0",
+        "pestphp/pest": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.0",
+        "pestphp/pest-plugin-livewire": "^3.0",
+        "phpstan/phpstan": "^1.11",
+        "phpstan/extension-installer": "^1.3",
+        "phpstan/phpstan-deprecation-rules": "^1.1",
+        "phpstan/phpstan-phpunit": "^1.3"
+    },
+    "suggest": {
+        "google/cloud-translate": "Required for Google Translate integration (^1.12)",
+        "stichoza/google-translate-php": "Alternative Google Translate client (^5.1)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Syriable\\FilamentTranslationsPro\\": "src/",
+            "Syriable\\FilamentTranslationsPro\\Database\\Factories\\": "database/factories/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Syriable\\FilamentTranslationsPro\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php ./vendor/bin/testbench package:discover --ansi"
+        ],
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Syriable\\FilamentTranslationsPro\\FilamentTranslationsProServiceProvider"
+            ],
+            "aliases": {
+                "FilamentTranslationsPro": "Syriable\\FilamentTranslationsPro\\Facades\\FilamentTranslationsPro"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
